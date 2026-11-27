@@ -34,7 +34,8 @@ function executiveUpcomingPayments(all=false){
  const today=new Date(),items=[],ym=currentPlanMonth();
  const nextDate=(day=1)=>{const d=new Date(today.getFullYear(),today.getMonth(),Math.max(1,Math.min(28,Number(day)||1)));if(d<today)d.setMonth(d.getMonth()+1);return d;};
  // Use the application's EXISTING planner functions only. Do not manufacture planner rows here.
- (cardPaymentPlan||[]).filter(p=>p && p.accountId && String(p.month||'')>=String(ym||'')).forEach(p=>{
+ (cardPaymentPlan||[]).filter(p=>p && p.accountId && isCreditCardAccountId(p.accountId) &&
+  String(p.month||'')>=String(ym||'')).forEach(p=>{
   let amt=0;try{amt=Math.max(0,Number(paymentRemainingAmount(p)||0));}catch(_){amt=Math.max(0,Number(p.amount||0)-Number(p.paidAmount||0));}
   if(amt>.005){
    const a=account(p.accountId);let dueDay=25;try{dueDay=Number(cardCycleSetting(p.accountId)?.dueDay||25);}catch(_){}
