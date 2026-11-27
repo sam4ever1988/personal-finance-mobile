@@ -1086,6 +1086,16 @@ function excelCardAccounting(a){
   creditLimitInvariant:Math.abs((available+total-overCredit)-limit)<0.02
  };
 }
+// A review disposition is tied to the evidence, never a new charge or hold.
+function availabilityEvidenceStillClosed(statement,cardId,limit,observation){
+ const r=statement?.bankAvailabilityReview;
+ if(!observation||!r||r.kind!=='bank-availability-comparison-review-v1'||r.status!=='closed')return false;
+ return r.cardId===cardId&&r.statementEnd===statement.statementEnd&&r.closing===statement.statementClosingBalance&&
+  r.limit===limit&&r.observationDate===observation.date&&r.observedOutstanding===observation.outstanding&&
+  r.observedAvailable===observation.available&&r.observedHolds===Number(observation.knownHolds||0)&&
+  typeof r.confirmedAvailable==='number'&&Number.isFinite(r.confirmedAvailable)&&r.confirmedAvailable>=0&&
+  typeof r.reviewedAt==='string'&&Number.isFinite(Date.parse(r.reviewedAt));
+}
 function verifiedStatementCardPosition(a,asOf=new Date().toISOString().slice(0,10)){
  // A statement's total due is not its total outstanding balance. Only use a
  // closing balance explicitly verified to include the full installment debt.
@@ -1124,7 +1134,8 @@ function verifiedStatementCardPosition(a,asOf=new Date().toISOString().slice(0,1
  const observation=statement.bankAvailabilityObservation;
  // This is an observed availability discrepancy, not a fabricated fee or a
  // confirmed hold. Keep it separate from posted debt and known bank holds.
- const bankAvailabilityDifference=observation && observation.date>=statement.statementEnd && observation.date<=asOf &&
+ const comparisonReviewed=availabilityEvidenceStillClosed(statement,a.id,limit,observation);
+ const bankAvailabilityDifference=!comparisonReviewed && observation && observation.date>=statement.statementEnd && observation.date<=asOf &&
   typeof observation.outstanding==='number' && typeof observation.available==='number'
   ?Math.max(0,financeRoundMoney(limit-observation.outstanding-observation.available-Number(observation.knownHolds||0))):0;
  return {statementId:statement.id,statementEnd:statement.statementEnd,closingBalance:statement.statementClosingBalance,
