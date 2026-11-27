@@ -1622,6 +1622,13 @@ function ledgerRowsForCardCycle(cardId,month){
  );
 }
 
+function paymentHistoryIncomeFromLedger(row){
+ // A budget month belongs to the funding decision, not the card's statement cycle.
+ if(row?.status!=='active'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(row.month||'')||
+    typeof row.deductFromIncome!=='boolean'||!row.id||!row.targetPaymentMonth)return {};
+ return {budgetMonth:row.month,deductFromIncome:row.deductFromIncome};
+}
+
 function rebuildPlannerPaymentHistoryFromLedger(p){
  if(!p)return p;
  const rows=ledgerRowsForCardCycle(p.accountId,p.month);
@@ -1664,7 +1671,8 @@ function rebuildPlannerPaymentHistoryFromLedger(p){
    sourceName:x.sourceName||'',
    ledgerId:x.id||'',
    referenceId:key,
-   restoredFromLedger:true
+   restoredFromLedger:true,
+   ...paymentHistoryIncomeFromLedger(x)
   });
  });
 

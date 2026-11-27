@@ -712,6 +712,9 @@ async function init(){
  let incomeBudgetMigrationChanged=false;
  cardPaymentPlan.forEach(p=>(p.paymentHistory||[]).forEach(h=>{
   if(h.mirrored)return;
+  // Rebuilt rows carry the actual ledger choice. This is not evidence that
+  // the original entry came from V91 or any other app version.
+  if(h.restoredFromLedger&&h.ledgerId&&typeof h.deductFromIncome==='boolean'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(h.budgetMonth||''))return;
   const mk=paymentBudgetMonth(h);
   // V91 repairs the earlier automatic behavior. Historical payments from a bank/card
   // do not touch Monthly Planned Income unless they were explicitly created under V91+.

@@ -1063,6 +1063,73 @@ function renderLocalSyncSummary(){
  el.innerHTML=`<b>Local data on this device:</b> ${x.accounts} accounts • <b>${x.transactions} active transactions</b> (${x.manual} manual / ${x.imported} imported) • ${x.deletedAuditRows} deleted audit row${x.deletedAuditRows===1?'':'s'} • ${x.excludedDuplicateRows} duplicate-excluded row${x.excludedDuplicateRows===1?'':'s'} • ${x.installments} installments • ${x.paymentRows} payment-plan rows • ${x.cashFlowRows} cash-flow rows • ${x.outgoings} outgoings • ${x.categories} category groups.<div class="meta" style="margin-top:5px">Cloud transport may contain ${x.transportRows} transaction rows because deleted/audit records are preserved for history. Only ${x.transactions} are active.</div>`;
 }
 
+// Reconcile the derived planner projection only; the ledger is the proof.
+function verifiedPlannerIncomeRepair(local,remote,localLedger,remoteLedger){
+ const keys=['budgetMonth','deductFromIncome','incomeDecisionVersion'];
+ const omit=(o,k)=>Object.fromEntries(Object.entries(o).filter(([x])=>!k.includes(x)));
+ const sig=syncRecordValue;
+ if(!local||!remote||sig(omit(local,['paymentHistory']))!==sig(omit(remote,['paymentHistory'])))return false;
+ const a=local.paymentHistory,b=remote.paymentHistory;
+ if(!Array.isArray(a)||!Array.isArray(b)||!a.length||a.length!==b.length||sig(a)===sig(b))return false;
+ const used=new Set();
+ return a.every((h,i)=>{
+  const cloud=b[i],id=h?.ledgerId;
+  if(!h?.restoredFromLedger||typeof id!=='string'||!id||used.has(id)||cloud?.ledgerId!==id||h.mirrored||cloud.mirrored)return false;
+  used.add(id);
+  if(sig(omit(h,keys))!==sig(omit(cloud,keys)))return false;
+  if(keys.some(k=>Object.hasOwn(h,k)&&h[k]!==cloud[k]))return false;
+  if(cloud.incomeDecisionVersion!=='V91-migrated'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(cloud.budgetMonth||'')||typeof cloud.deductFromIncome!=='boolean')return false;
+  const rows=localLedger.filter(r=>r.id===id),actual=remoteLedger.filter(r=>r.id===id);
+  if(rows.length!==1||actual.length!==1||sig(rows[0])!==sig(actual[0]))return false;
+  const r=rows[0];
+  return r.type==='card-payment'&&r.status==='active'&&r.targetId===local.accountId&&r.targetPaymentMonth===local.month&&
+    r.date===h.date&&r.amount===h.amount&&r.sourceId===h.sourceId&&r.month===cloud.budgetMonth&&r.deductFromIncome===cloud.deductFromIncome;
+ });
+}
+
+function plannerIncomeRepairFromRows(id,cloudRows){
+ const local=cardPaymentPlan.filter(p=>syncStableId('card_payment_plan',p)===id);
+ const remote=cloudRows.filter(r=>r.section==='card_payment_plan'&&r.record_id===id&&!r.deleted_at);
+ const related=cloudRows.filter(r=>r.section==='cash_flow_ledger'&&!r.deleted_at).map(r=>r.data);
+ if(local.length!==1||remote.length!==1||!verifiedPlannerIncomeRepair(local[0],remote[0].data,cashFlowLedger,related))return null;
+ return {plan:local[0],remote:remote[0]};
+}
+
+function plannerIncomeWorkspaceScope(){return JSON.stringify([window.financeActiveUserId,window.financeWorkspaceUserId,window.financePageFingerprint]);}
+
+async function useVerifiedPlannerIncomeMetadata(id,expectedLocal,expectedRemote,expectedScope){
+ const allowed=()=>!recordSyncPushBusy&&!recordSyncPullBusy&&!recordSyncApplying&&
+  !window.financeSharedWorkspace&&!window.financeRestrictedOwnAccess&&
+  (!window.financeSectionPermission||window.financeSectionPermission('card_payment_plan')==='edit')&&
+  !recordPendingDeletes.some(r=>r.section==='card_payment_plan'||r.section==='cash_flow_ledger');
+ if(!allowed()||plannerIncomeWorkspaceScope()!==expectedScope)throw new Error('Wait for the current sync and check editing access.');
+ const rows=syncRowsForAccess(await recordFetchAll());
+ if(!allowed()||plannerIncomeWorkspaceScope()!==expectedScope)throw new Error('The sync or workspace changed. Check the differences again.');
+ const match=plannerIncomeRepairFromRows(id,rows);
+ if(!match||syncRecordValue(match.plan)!==expectedLocal||syncRecordValue(match.remote.data)!==expectedRemote)throw new Error('The payment records changed. No changes applied.');
+ const beforeStorage=localStorage.getItem('pf_card_payment_plan');
+ const beforeBaseline=localStorage.getItem(RECORD_SYNC_BASELINE_KEY);
+ const nextHistory=JSON.parse(JSON.stringify(match.remote.data.paymentHistory));
+ const plans=cardPaymentPlan.map(p=>p===match.plan?{...p,paymentHistory:nextHistory}:p);
+ const baseline={...recordSyncBaseline(),['card_payment_plan|'+id]:expectedRemote};
+ saveRecoverySnapshot('before-verified-planner-income-metadata');
+ try{
+  localStorage.setItem('pf_card_payment_plan',JSON.stringify(plans));
+  localStorage.setItem(RECORD_SYNC_BASELINE_KEY,JSON.stringify(baseline));
+ }catch(error){
+  for(const [k,v] of [['pf_card_payment_plan',beforeStorage],[RECORD_SYNC_BASELINE_KEY,beforeBaseline]]){
+   if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+  }
+  throw error;
+ }
+ match.plan.paymentHistory=nextHistory;
+ await financeDB.save();
+ // No push: the plan now matches the cloud and the ledger was not changed.
+ if(typeof renderDashboard==='function')renderDashboard();
+ await renderCloudReconciliation();
+ return true;
+}
+
 async function useCloudBankBalanceValue(accountId,expectedLocal,expectedCloud){
  if(recordSyncPushBusy||recordSyncApplying)throw new Error('A sync is running. Please try again shortly.');
  if(window.financeSectionPermission&&window.financeSectionPermission('bank_balance_overrides')!=='edit')throw new Error('Balance editing permission is required.');
@@ -1125,6 +1192,7 @@ async function renderCloudReconciliationOnce(){
    }); return out;
   };
   const different=[...localMap.keys()].filter(k=>cloudMap.has(k)&&!same(localMap.get(k).data,cloudMap.get(k).data));
+  const plannerIncomeButtons=[];
   const detail=different.map(k=>({key:k,section:localMap.get(k).section,recordId:localMap.get(k).record_id,diffs:fieldDiffs(localMap.get(k).data,cloudMap.get(k).data)}));
   const local=localSyncSummary();
   const mismatch=!!(missing.length||unexpected.length||different.length);
@@ -1136,6 +1204,21 @@ async function renderCloudReconciliationOnce(){
   }else{
    const esc=v=>String(v==null?'':(typeof v==='object'?JSON.stringify(v):v)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
    const balanceChoices=[];
+   if(!window.financeSharedWorkspace&&!window.financeRestrictedOwnAccess&&
+      (!window.financeSectionPermission||window.financeSectionPermission('card_payment_plan')==='edit')){
+    const options=detail.filter(x=>x.section==='card_payment_plan').map(x=>x.recordId);
+    options.forEach(id=>{
+     const verified=plannerIncomeRepairFromRows(id,cloudRows);
+     if(!verified)return;
+     const localValue=syncRecordValue(verified.plan),remoteValue=syncRecordValue(verified.remote.data),scope=plannerIncomeWorkspaceScope();
+     const button=document.createElement('button');button.type='button';button.className='btn small';
+     button.textContent='Use verified income links: '+accountName(verified.plan.accountId)+' / '+verified.plan.month;
+     button.onclick=async()=>{button.disabled=true;try{await useVerifiedPlannerIncomeMetadata(id,localValue,remoteValue,scope);}
+      catch(error){cloudSetStatus(error.message);button.disabled=false;}};
+     // The mismatch markup below resets the container; attach once constructed.
+     plannerIncomeButtons.push(button);
+    });
+   }
    const rows=detail.flatMap(x=>x.diffs.map(d=>{
     const balance=x.section==='bank_balance_overrides'&&!d.field.includes('.')&&(!window.financeSectionPermission||window.financeSectionPermission(x.section)==='edit');
     const choice=balance?balanceChoices.push(d)-1:-1;
@@ -1163,6 +1246,7 @@ async function renderCloudReconciliationOnce(){
     el.insertBefore(note,el.querySelector('#cloudDiffToggle'));el.insertBefore(button,el.querySelector('#cloudDiffToggle'));
     button.onclick=async()=>{button.disabled=true;try{await cloudDownloadAll();}catch(error){cloudSetStatus(error.message);button.disabled=false;}};
    }
+   plannerIncomeButtons.forEach(button=>el.insertBefore(button,el.querySelector('#cloudDiffToggle')));
    el.querySelectorAll('[data-use-cloud-bank]').forEach(button=>{button.onclick=async()=>{button.disabled=true;try{const d=balanceChoices[Number(button.dataset.useCloudBank)];await useCloudBankBalanceValue(d.field,d.local,d.cloud);}catch(error){cloudSetStatus(error.message);button.disabled=false;}};});
    const b=$('cloudDiffToggle'),d=$('cloudDiffDetails');
    if(b&&d){
