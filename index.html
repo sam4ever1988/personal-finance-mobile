@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c3b4a">
-<title>Personal Finance • 4.55</title>
+<title>Personal Finance • 4.59</title>
 
 
 
 <link rel="stylesheet" href="styles.css?v=377">
 <link rel="stylesheet" href="layouts.css?v=421">
 <link rel="stylesheet" href="experience.css?v=435">
+<link rel="stylesheet" href="fixed-expenses.css?v=459">
 <!-- V312 statement assignment row alignment: 2026-09-23 -->
 <link rel="stylesheet" href="premium.css?v=442">
 </head>
@@ -54,7 +55,7 @@
 <main class="content">
 
 
-<section class="view active" id="executive"><div class="execShell">
+<section class="view active" id="executive"><div id="simpleFinanceOverview" class="pf-simple" dir="rtl" hidden></div><div class="execShell">
 <div class="execTop"><div class="execBrand"><div class="execLogo"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span><span class="trend">↗</span></div><div><b>My Finance</b><small>Control Today ・ Plan Tomorrow</small></div></div>
 <div class="execTopNav"><button class="active">▦　Dashboard</button><button data-page-jump="transactions">▱　Transactions</button><button data-page-jump="outgoings">↗　Outgoings</button><button data-page-jump="installments">▣　Installments</button><button data-page-jump="importstatements">▤　Import Statements</button><button data-page-jump="investments">◈　Investments</button><button data-page-jump="assets">◇　Personal Assets</button><button data-page-jump="rental">⌂　Airbnb / Rental</button><button data-page-jump="reports">▥　Reports</button><button data-page-jump="financeSettings">⚙　Settings</button><button data-page-jump="more">•••　More</button></div>
 <div class="execTopDate" id="execTopDate"></div><div class="execAvatar">HA</div></div>
@@ -84,6 +85,7 @@
 </main></div></div></section>
 
 
+<section class="view" id="fixedexpenses"><div id="fixedPlanContent" class="pf-simple" dir="rtl"></div></section>
 <section class="view" id="paymentDetails">
  <div class="splitHead">
   <div><button class="btn" id="paymentDetailsBack">← Back</button><div class="sectionTitle" style="margin-top:14px">Card Payments for <span id="paymentDetailsMonthLabel"></span></div><div class="meta">Breakdown of the amount shown in the Card Payment Planner.</div></div>
@@ -374,7 +376,7 @@
   <div class="cloudHeroState"><span class="cloudLiveDot"></span><span>REALTIME CLOUD</span></div>
  </div>
  <div class="cloudStatusCard">
-  <div class="cloudStatusTop"><div><h2>Supabase Protected Two-Way Sync</h2><div class="cloudVersion">Current app build <b>4.55</b> · Sync engine <b>Protected Record Sync</b></div><div class="cloudConnection" id="cloudStatus">Checking connection…</div></div><span class="cloudShield">PROTECTED</span></div>
+  <div class="cloudStatusTop"><div><h2>Supabase Protected Two-Way Sync</h2><div class="cloudVersion">Current app build <b>4.59</b> · Sync engine <b>Protected Record Sync</b></div><div class="cloudConnection" id="cloudStatus">Checking connection…</div></div><span class="cloudShield">PROTECTED</span></div>
   <div id="cloudLoggedOut" class="cloudLogin">
    <div class="cloudInfo">Sign in or create an account using the secure login screen.</div>
   </div>
@@ -566,7 +568,7 @@
 </section>
 <section class="view" id="preferences">
  <div class="prefsPage"><div class="prefsEyebrow">PERSONALIZATION</div><h1>Preferences</h1><p class="prefsLead">Choose a design for your account. Changes apply immediately and sync to your profile.</p>
- <div class="prefsGrid"><div class="panel prefsCard prefsWide"><div class="panelTitle">Appearance</div><div class="themeChoices" id="themeChoices">
+ <div class="prefsGrid"><div class="panel prefsCard prefsWide"><div class="panelTitle">Appearance</div><label class="prefsToggle" id="simpleDashboardPreference" hidden>واجهة الرئيسية <select id="simpleDashboardMode"><option value="simple">مبسّطة</option><option value="full">التصميم الكامل السابق</option></select></label><div class="themeChoices" id="themeChoices">
  <button type="button" data-design-choice="classic" aria-pressed="false"><span class="themePreview themeClassic"></span><b>Classic</b><small>Your original dashboard</small></button>
  <button type="button" data-design-choice="premium"><span class="themePreview themePremium"></span><b>Premium 3D</b><small>Layered panels · realistic cards</small></button>
  <button type="button" data-design-choice="royal"><span class="themePreview themeRoyal"></span><b>Royal Blue</b><small>Raised blue panels · vivid charts</small></button>
@@ -871,13 +873,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="experience.js?v=452"></script>
-<script>window.APP_BUILD_VERSION='4.55';</script>
+<script src="experience.js?v=459"></script>
+<script>window.APP_BUILD_VERSION='4.59';</script>
 <script>
 /* V259 loader: application parts are compiled as one classic script so
    cross-file declarations remain available while modules are rendered lazily. */
 (async function(){
-  const files=[1,2,3,4,5,6,7,8,9,10,11,12,13].map(n=>'app-'+String(n).padStart(2,'0')+'.js?v='+encodeURIComponent(window.APP_BUILD_VERSION));
+  const files=[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>'app-'+String(n).padStart(2,'0')+'.js?v='+encodeURIComponent(window.APP_BUILD_VERSION));
   const appPartsPromise=window.financeLoadAppParts(files,window.APP_BUILD_VERSION).then(parts=>({parts}),error=>({error}));
   window.financeBootProgress('Checking your account…');
   try{
@@ -1054,6 +1056,7 @@
           const aliases={accountDetail:'accounts',
             categories:'transactions',paymentDetails:'incomeplan',more:'financeSettings',statementCardReview:'importstatements'};
           if(page==='cloudSync')return true;
+          if(page==='fixedexpenses')return window.financeCanOpenFixed?.()===true;
           return ['view','edit'].includes(permissions[aliases[page]||page]);
         };
         const sectionPages={
