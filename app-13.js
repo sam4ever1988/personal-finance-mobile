@@ -166,7 +166,7 @@ function financeRecurringPaymentCandidates(o,rows,month){
  // read when the frame runs, so edits and workspace changes cannot leave a cached total.
  let pendingFrame=false;
  window.financeRenderPremium=function(){
-  if(!premiumSelected()||!document.getElementById('executive')?.classList.contains('active')||pendingFrame)return;
+  if(window.financeSimpleDashboardEnabled?.()||!premiumSelected()||!document.getElementById('executive')?.classList.contains('active')||pendingFrame)return;
   pendingFrame=true;
   requestAnimationFrame(()=>{pendingFrame=false;renderPremiumNow();});
  };

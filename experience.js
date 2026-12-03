@@ -7,7 +7,7 @@
  const read=key=>{try{return JSON.parse(window.localStorage.getItem(key)||'null');}catch(_){return null;}};
  function normalize(value){
   const p=value||{};
-  return {design:Object.hasOwn(designs,p.design)?p.design:'classic',theme:['dark','light','system'].includes(p.theme)?p.theme:'dark',compactNav:!!p.compactNav};
+  return {design:Object.hasOwn(designs,p.design)?p.design:'classic',theme:['dark','light','system'].includes(p.theme)?p.theme:'dark',compactNav:!!p.compactNav,simpleDashboard:p.simpleDashboard!==false};
  }
  function store(){if(!owner)return;try{window.localStorage.setItem(keyFor(owner),JSON.stringify({preferences:prefs,pending}));}catch(_){}}
  function status(message){
@@ -42,6 +42,9 @@
   const compact=document.getElementById('prefCompactNav');if(compact)compact.checked=prefs.compactNav;
   const name=document.getElementById('prefThemeStatus');if(name)name.textContent=designs[prefs.design];
   const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=prefs.design==='bright'?'#f6f7f9':prefs.design==='midnight'?'#101921':'#0c3b4a';
+  const simpleToggle=document.getElementById('simpleDashboardMode');
+  if(simpleToggle){simpleToggle.value=prefs.simpleDashboard?'simple':'full';simpleToggle.closest('label').hidden=window.financeCanOpenFixed?.()!==true;}
+  if(typeof window.financeRefreshSimpleLayout==='function')window.financeRefreshSimpleLayout();
   window.financeSyncExperienceNav?.();
   window.financeRenderPremium?.();
  }
@@ -72,13 +75,14 @@
   clearTimeout(saveTimer);saveTimer=setTimeout(window.financeSaveAppearance,300);
  };
  const primary=[['executive','dashboard','Home'],['incomeplan','installments','Monthly plan'],['accounts','cash','Cards & cash'],['transactions','transactions','Transactions'],['importstatements','import','Import statement']];
- const extra=[['outgoings','outgoings','Scheduled payments'],['installments','installments','Installments'],['reports','reports','Reports'],['financialposition','position','Financial position'],['strategy','strategy','Financial strategy'],['investments','investments','Investments'],['assets','assets','Personal assets'],['rental','rental','Rental'],['financeSettings','settings','Finance settings'],['cloudSync','cash','Cloud & sync'],['accountprofile','settings','Profile settings'],['preferences','settings','Appearance']];
+ const simplePrimary=[['executive','dashboard','الرئيسية'],['fixedexpenses','installments','المصاريف الثابتة'],['accounts','cash','الحسابات'],['transactions','transactions','الحركات'],['importstatements','import','استيراد كشف']];
+ const extra=[['fixedexpenses','installments','المصاريف الثابتة'],['outgoings','outgoings','Scheduled payments'],['installments','installments','Installments'],['reports','reports','Reports'],['financialposition','position','Financial position'],['strategy','strategy','Financial strategy'],['investments','investments','Investments'],['assets','assets','Personal assets'],['rental','rental','Rental'],['financeSettings','settings','Finance settings'],['cloudSync','cash','Cloud & sync'],['accountprofile','settings','Profile settings'],['preferences','settings','Appearance']];
  let moreReturn=null;
  window.financeCloseMore=function(){const dialog=document.getElementById('financeMoreDialog');if(dialog?.open)dialog.close();};
  function openMore(button){
   let dialog=document.getElementById('financeMoreDialog');
   if(!dialog){dialog=document.createElement('dialog');dialog.id='financeMoreDialog';dialog.className='financeMoreDialog';dialog.setAttribute('aria-labelledby','financeMoreTitle');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>moreReturn?.focus());}
-  const allowed=[...primary,...extra].filter(item=>!window.financeCanViewPage||window.financeCanViewPage(item[0]));
+  const allowed=[...primary,...extra].filter(item=>item[0]==='fixedexpenses'?window.financeCanOpenFixed?.():!window.financeCanViewPage||window.financeCanViewPage(item[0]));
   dialog.innerHTML='<div class="financeMoreContent"><div class="financeMoreHead"><h2 id="financeMoreTitle">Browse your workspace</h2><button type="button" data-more-close aria-label="Close menu">×</button></div><div class="financeMoreLinks">'+allowed.map(([page,icon,label])=>'<button type="button" data-experience-page="'+page+'">'+window.navIcon(icon)+'<span>'+label+'</span></button>').join('')+'</div></div>';
   dialog.querySelector('[data-more-close]').onclick=()=>dialog.close();moreReturn=button;dialog.showModal();
  }
@@ -89,7 +93,7 @@
   const modern=prefs&&prefs.design!=='classic';bar.hidden=!modern;
   if(!modern){window.financeCloseMore();return;}
   const active=page||document.querySelector('.view.active')?.id||'executive';
-  const allowed=primary.filter(item=>!window.financeCanViewPage||window.financeCanViewPage(item[0]));
+  const allowed=(window.financeSimpleDashboardEnabled?.()?simplePrimary:primary).filter(item=>item[0]==='fixedexpenses'?window.financeCanOpenFixed?.():!window.financeCanViewPage||window.financeCanViewPage(item[0]));
   const markup='<a class="experienceBrand" href="#" aria-label="My Finance home">'+window.navIcon('investments')+'<b>My Finance</b></a><span class="experienceNavCaption">YOUR WORKSPACE</span>'+allowed.map(([id,icon,label])=>'<button type="button" class="experienceNavItem" data-experience-page="'+id+'">'+window.navIcon(icon)+'<span>'+label+'</span></button>').join('')+'<button type="button" class="experienceNavItem" data-experience-more>'+window.navIcon('more')+'<span>More</span></button><div class="experienceNavFoot">Control today.<br>Plan tomorrow.</div>';
   if(bar.financeMarkup!==markup){bar.innerHTML=markup;bar.financeMarkup=markup;bar.querySelector('a').onclick=e=>{e.preventDefault();window.nav(allowed[0]?.[0]||'accountprofile');};}
   bar.querySelectorAll('[data-experience-page]').forEach(button=>{const on=button.dataset.experiencePage===active;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
@@ -110,7 +114,7 @@
   if(button&&Object.hasOwn(designs,button.dataset.designChoice))window.financeSetAppearance({design:button.dataset.designChoice});
   if(event.target.closest?.('[data-appearance-retry]'))window.financeSaveAppearance();
  },true);
- document.addEventListener('change',event=>{if(event.target.id==='classicColorMode')window.financeSetAppearance({theme:event.target.value});});
+ document.addEventListener('change',event=>{if(event.target.id==='classicColorMode')window.financeSetAppearance({theme:event.target.value});if(event.target.id==='simpleDashboardMode'&&window.financeCanOpenFixed?.())window.financeSetAppearance({simpleDashboard:event.target.value==='simple'});});
 
  window.financeBootProgress=function(message){
   const progress=document.getElementById('financeBootProgress');if(!progress)return;

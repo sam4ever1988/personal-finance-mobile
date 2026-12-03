@@ -1,4 +1,5 @@
 function financePageVisible(page){
+ if(page==='fixedexpenses')return window.financeCanOpenFixed?.()===true;
  if(page==='bankconnections')return window.financeIsOwner===true&&window.financeActiveUserId==='a8b3c116-be0f-4e2c-9d9a-04643c18b689';
  return !window.financeCanViewPage||window.financeCanViewPage(page);
 }
@@ -38,13 +39,13 @@ function canonicalTopHTML(){
   return '<div class="canonicalMenu" data-nav-menu><button class="canonicalMenuTrigger" type="button" data-main-page="'+destination+'" aria-expanded="false">'+navIcon(icon)+'<span>'+label+'</span><span class="navChevron">⌄</span></button><div class="canonicalDropdown">'+visible.map(x=>shellButton(x[0],x[1],x[2])).join('')+'</div></div>';
  }
  return '<div class="canonicalBrand"><span class="canonicalMark">'+navIcon('investments')+'</span><div><b>My Finance</b><small>Control Today • Plan Tomorrow</small></div></div><nav class="canonicalTopNav">'
- +menu('Dashboard','dashboard','executive',[['executive','dashboard','Executive Overview'],['accounts','cash','Cash & Credit'],['financialposition','position','Financial Position'],['strategy','strategy','Financial Strategy']])
- +menu('Transactions','transactions','transactions',[['transactions','transactions','Transactions'],['incomeplan','cash','Monthly Income & Payment Plan'],['outgoings','outgoings','Cash & Other Outgoings'],['installments','installments','Installments']])
+ +(window.financeSimpleDashboardEnabled?.()?shellButton('executive','dashboard','الرئيسية')+shellButton('accounts','cash','الحسابات')+shellButton('transactions','transactions','الحركات')+shellButton('fixedexpenses','installments','المصاريف الثابتة')+menu('المزيد','more','importstatements',[['importstatements','import','استيراد كشف'],['incomeplan','installments','خطة السداد'],['outgoings','outgoings','دفعات مجدولة'],['installments','installments','أقساط'],['reports','reports','تقارير'],['financialposition','position','المركز المالي'],['strategy','strategy','الخطة المالية'],['investments','investments','استثمارات'],['assets','assets','أصول'],['rental','rental','Airbnb'],['financeSettings','settings','الإعدادات'],['more','more','أدوات أخرى']]):menu('Dashboard','dashboard','executive',[['executive','dashboard','Executive Overview'],['accounts','cash','Cash & Credit'],['financialposition','position','Financial Position'],['strategy','strategy','Financial Strategy']])
+ +menu('Transactions','transactions','transactions',[['transactions','transactions','Transactions'],['incomeplan','cash','Monthly Income & Payment Plan'],['fixedexpenses','installments','المصاريف الثابتة'],['outgoings','outgoings','Cash & Other Outgoings'],['installments','installments','Installments']])
  +shellButton('investments','investments','Investments')
  +shellButton('assets','assets','Personal Assets')
  +shellButton('rental','rental','Airbnb / Rental')
  +shellButton('reports','reports','Reports')
- +menu('Settings','settings','financeSettings',[['financeSettings','settings','Settings'],['importstatements','import','Import Statements'],['more','more','More']])
+ +menu('Settings','settings','financeSettings',[['financeSettings','settings','Settings'],['importstatements','import','Import Statements'],['more','more','More']]))
  +'</nav>'+(financePageVisible('transactions')?'<form class="canonicalSearch" id="canonicalSearchForm" role="search"><button type="button" id="canonicalSearchToggle" aria-label="Search transactions">'+navIcon('search')+'</button><input id="canonicalSearchInput" type="search" placeholder="Search transactions…" aria-label="Search transactions"></form>':'')+(window.financeWorkspaceChoices?.length>0?'<label class="canonicalWorkspace"><span class="canonicalWorkspaceLabel">Workspace</span> <select id="financeWorkspaceSwitch" aria-label="Finance workspace">'+window.financeWorkspaceChoices.map(w=>'<option value="'+safeName(w.id)+'"'+(w.id===window.financeWorkspaceUserId?' selected':'')+'>'+safeName(window.financeWorkspaceLabel?.(w)||w.name)+'</option>').join('')+'</select></label>':'')+'<div class="canonicalDate" id="canonicalDate"></div><div class="canonicalProfile" data-profile-menu><button class="canonicalAvatar" type="button" aria-label="Open profile menu" aria-expanded="false"><span>HA</span><span class="profileChevron">⌄</span></button><div class="canonicalProfileMenu"><div class="profileIdentity"><b>HA</b><span>My Finance profile</span></div><button type="button" data-profile-action="account"><span>Account</span></button><button type="button" data-profile-action="sync"><span>Cloud / Sync</span></button><button type="button" data-profile-action="preferences"><span>Appearance</span></button><button type="button" data-profile-action="signout"><span>Sign out</span></button></div></div>';
 }
 function closeCanonicalMobileSheet(top){
@@ -1421,6 +1422,7 @@ function restoreReviewPage(state,{restoreScroll=true}={}){
  else if(page==='installments')renderInstallments();
  else if(page==='categories')renderCategories();
  else if(page==='incomeplan')renderIncomePlan();
+ if(page==='fixedexpenses')window.financeRenderFixedPlan?.();
  else if(page==='outgoings')renderOutgoings();
  else if(page==='importstatements')renderImportPage();
  else if(page==='financeSettings'){financeSettingsEditing=true;renderFinanceSettings(true);}
@@ -1490,7 +1492,7 @@ function nav(page){
  document.querySelectorAll('[data-modern-page]').forEach(b=>b.classList.toggle('active',b.dataset.modernPage===page));
  if($('modernModuleDate'))$('modernModuleDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
 
- const titles={financialposition:'Financial Position',executive:'Executive Dashboard',strategy:'Financial Strategy',accounts:'Accounts & Cards',transactions:'Transactions',reports:'Reports',installments:'Installment Plans',categories:'Categories',incomeplan:'Income & Payment Plan',outgoings:'Outgoings',importstatements:'Import Statements',assets:'Personal Assets',investments:'Investments',rental:'Airbnb / Rental',financeSettings:'Finance Settings',bankconnections:'Bank Connections',more:'More',accountDetail:'Account Details',auditTrail:'Audit Trail',adminAccess:'Admin Access',accessLab:'Access Test',statementCardReview:'Statement Comparison & Card Review'};
+ const titles={fixedexpenses:'مصاريفي الثابتة',financialposition:'Financial Position',executive:'Executive Dashboard',strategy:'Financial Strategy',accounts:'Accounts & Cards',transactions:'Transactions',reports:'Reports',installments:'Installment Plans',categories:'Categories',incomeplan:'Income & Payment Plan',outgoings:'Outgoings',importstatements:'Import Statements',assets:'Personal Assets',investments:'Investments',rental:'Airbnb / Rental',financeSettings:'Finance Settings',bankconnections:'Bank Connections',more:'More',accountDetail:'Account Details',auditTrail:'Audit Trail',adminAccess:'Admin Access',accessLab:'Access Test',statementCardReview:'Statement Comparison & Card Review'};
  if($('pageTitle'))$('pageTitle').textContent=titles[page]||'Personal Finance';
  if($('pageSub'))$('pageSub').textContent=page==='reports'?'Filter and explore your workspace transactions':'Your workspace financial data';
 
@@ -1505,6 +1507,7 @@ function nav(page){
  if(page==='installments')renderInstallments();
  if(page==='categories')renderCategories();
  if(page==='incomeplan')renderIncomePlan();
+ if(page==='fixedexpenses')window.financeRenderFixedPlan?.();
  if(page==='outgoings')renderOutgoings();
  if(page==='importstatements')renderImportPage();
  if(page==='assets')renderGoldAssets();
