@@ -135,3 +135,18 @@ html[data-finance-design] body #financeAccessGate .financePreviewBadge{backgroun
 html[data-finance-design] body #financeAccessGate .financeGateTextButton{color:var(--gate-accent)!important;}
 html[data-finance-design] body #financeAccessGate input::placeholder{color:var(--gate-muted)!important;opacity:1!important;}
 }
+
+@layer financeThemeContrast {
+  html[data-finance-theme="dark"] #applyStatementRule {
+    background:var(--fx-accent,#8ce0bd)!important;
+    color:var(--fx-on-accent,#103326)!important;
+  }
+  html[data-finance-theme="dark"] #cashFlowLedgerCount {
+    background:var(--fx-raised,#183447)!important;
+    color:var(--fx-text,#eef5f7)!important;
+  }
+  html[data-finance-theme="dark"] #importPreviewSummary>div>span,
+  html[data-finance-theme="dark"] #dbStatus {
+    color:var(--fx-text,#eef5f7)!important;
+  }
+}
