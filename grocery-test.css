@@ -4,3 +4,13 @@
 .organizerBar{display:flex;flex-wrap:wrap;gap:15px;align-items:center;margin-bottom:22px}.organizerBar label{margin:0;min-width:180px}.organizerBar span{flex:1}#receiptImport{margin-bottom:22px}textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#092938;color:var(--ink);font:inherit}.reviewLine,.shopLine{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.reviewLine input[type=checkbox],.shopLine input[type=checkbox],#shopChoices input{width:auto;margin:0}.reviewLine input{margin:0}.reviewLine .reviewName{flex:2;min-width:140px}.reviewLine .reviewNumber{width:90px}.reviewLine select{width:100px;margin:0}.shopLine span{flex:1}.shopLine small{display:block}.shopGroup{border:1px solid var(--line);padding:16px;border-radius:12px;margin:14px 0}.shopGroup h3{margin:0 0 10px}.shopGroup .done{text-decoration:line-through;opacity:.6}#shopChoices label{display:flex;gap:10px;align-items:center}#matchMemory button,#usualGroceries button{margin:5px}.groceryLocked{opacity:.6;pointer-events:none}@media(max-width:760px){.reviewLine{flex-wrap:wrap}.reviewLine .reviewName{flex-basis:65%}.reviewLine .reviewNumber{width:75px}.organizerBar{align-items:stretch}.organizerBar span{flex-basis:100%}.shopLine{flex-wrap:wrap}.shopLine button{font-size:12px}.shopGroup{padding:12px}}
 
 @media(max-width:760px){.split{flex-direction:column;gap:12px}.split button{align-self:flex-start}#receiptReview{max-height:600px;overflow:auto}}
+
+/* Shared appearance attributes are set by financeInitAppearance. */
+html[data-finance-theme="light"]{color-scheme:light;--bg:#edf4f8;--panel:#fff;--line:#bed0da;--ink:#193544;--muted:#526875;--accent:#087c68}
+html[data-finance-theme="light"] :is(input,select,textarea,button,.notice,.selected,.testingLogin){background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-finance-theme="light"] button.primary{background:var(--accent);color:#fff}
+html[data-finance-theme="light"] :is(.testingLogin a,#feedback){color:#14618f}
+html[data-finance-theme="light"] .red{color:#ad2443}
+html[data-finance-design="midnight"]{--bg:#101921;--panel:#17232e}
+html[data-finance-design="royal"]{--bg:#06172c;--panel:#0c2948;--accent:#80bdff}
+html[data-finance-design="premium"]{--bg:#071923;--panel:#102d3b}

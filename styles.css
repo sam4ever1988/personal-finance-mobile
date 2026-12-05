@@ -2860,3 +2860,6 @@ html body #canonicalAppTop .canonicalWorkspace select{
  }
  html body #canonicalAppTop.hasWorkspace .canonicalBrand>div{display:none!important}
 }
+
+/* Permission choices must remain readable at narrow card widths. */
+.ownAccessMatrix label{flex-wrap:wrap}.ownAccessMatrix label>span{flex:1 1 120px}.ownAccessMatrix select{flex:1 1 145px;min-width:145px;max-width:100%;padding:8px}

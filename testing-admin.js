@@ -27,6 +27,7 @@
    const {data,error}=await client.auth.getUser();
    if(error||!data?.user){showGate('Sign in here, or sign in to My Finance on this same website address and click “Check existing sign-in again”.');return;}
    if(data.user.id!=='a8b3c116-be0f-4e2c-9d9a-04643c18b689'||data.user.email?.toLowerCase()!=='sam4ever@windowslive.com'){showGate('This account does not have access to the grocery test. Use your administrator account.');return;}
+   window.financeInitAppearance?.(data.user);
    window.financeGroceryClient=client;
    window.financeGrocerySignIn=()=>showGate('Your session is missing or expired. Sign in again to reconnect. Your shopping list stays on this page.');
    gate.hidden=true;content.hidden=false;
