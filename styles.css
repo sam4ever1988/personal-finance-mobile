@@ -2863,3 +2863,6 @@ html body #canonicalAppTop .canonicalWorkspace select{
 
 /* Permission choices must remain readable at narrow card widths. */
 .ownAccessMatrix label{flex-wrap:wrap}.ownAccessMatrix label>span{flex:1 1 120px}.ownAccessMatrix select{flex:1 1 145px;min-width:145px;max-width:100%;padding:8px}
+
+#accountprofile .prefsForm :is(input,select),#financeWorkspaceName{min-height:44px;padding:10px 12px;border-radius:9px;font:inherit;box-sizing:border-box;max-width:100%}
+#accountprofile .prefsForm input[type=file]{padding:7px;font-weight:400}
