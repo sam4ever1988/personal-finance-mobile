@@ -16,7 +16,7 @@
  }
  window.financeInitAppearance=function(user){
   owner=user?.id||'';
-  const cached=owner?read(keyFor(owner)):null,remote=user?.user_metadata?.finance_preferences;
+  const cached=owner?read(keyFor(owner)):{preferences:read('finance_login_appearance')},remote=user?.user_metadata?.finance_preferences;
   // A failed save on this device remains available to retry; cloud wins otherwise.
   prefs=normalize(cached?.pending?cached.preferences:remote||cached?.preferences||{});
   pending=!!cached?.pending;window.financeAppearanceReady=!!(remote||cached);
@@ -30,6 +30,7 @@
  function apply(){
   if(!prefs)return;
   const theme=['bright','executive'].includes(prefs.design)?'light':['midnight','premium','royal'].includes(prefs.design)?'dark':prefs.theme==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):prefs.theme;
+  try{window.localStorage.setItem('finance_login_appearance',JSON.stringify({design:prefs.design,theme:prefs.theme}));}catch(_){}
   document.documentElement.dataset.financeDesign=prefs.design;
   document.documentElement.dataset.financeTheme=theme;
   document.documentElement.dataset.themePreference=prefs.theme;

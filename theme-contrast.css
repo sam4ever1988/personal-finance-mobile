@@ -122,4 +122,16 @@ html:is([data-finance-theme="light"]:not([data-finance-design="midnight"]):not([
 html:is([data-finance-theme="light"]:not([data-finance-design="midnight"]):not([data-finance-design="premium"]):not([data-finance-design="royal"]),[data-finance-design="bright"],[data-finance-design="executive"]) body .execCreditPct{color:#087858!important;}
 html:is([data-finance-theme="light"]:not([data-finance-design="midnight"]):not([data-finance-design="premium"]):not([data-finance-design="royal"]),[data-finance-design="bright"],[data-finance-design="executive"]) body .execBar{background:#dce6ec!important;}
 html:is([data-finance-theme="light"]:not([data-finance-design="midnight"]):not([data-finance-design="premium"]):not([data-finance-design="royal"]),[data-finance-design="bright"],[data-finance-design="executive"]) body .execCreditPanel .execBar i{background:#087c68!important;}
+
+/* Sign-in uses the selected design, including its accent and brand badge. */
+html[data-finance-design] body #financeAccessGate{--gate-panel:var(--fx-panel,#052538);--gate-raised:var(--fx-raised,#103e53);--gate-text:var(--fx-text,#eef8ff);--gate-muted:var(--fx-muted,#b9d0df);--gate-border:var(--fx-border,#1a6b88);--gate-accent:var(--fx-accent,#53dac1);--gate-on:var(--fx-on-accent,#082535);}
+html[data-finance-design="classic"][data-finance-theme="light"] body #financeAccessGate{--gate-panel:#fff;--gate-raised:#edf4f8;--gate-text:#193544;--gate-muted:#526875;--gate-border:#bed0da;--gate-accent:#087c68;--gate-on:#fff;}
+html[data-finance-design] body #financeAccessGate .financeAccessCard{background:var(--gate-panel)!important;color:var(--gate-text)!important;border-color:var(--gate-border)!important;}
+html[data-finance-design] body #financeAccessGate :is(h1,label){color:var(--gate-text)!important;}
+html[data-finance-design] body #financeAccessGate :is(p,small,.financeGateStatus){color:var(--gate-muted)!important;}
+html[data-finance-design] body #financeAccessGate :is(input,.financeGateSecondary,.financeGateUser){background:var(--gate-raised)!important;color:var(--gate-text)!important;border-color:var(--gate-border)!important;}
+html[data-finance-design] body #financeAccessGate :is(.financeAccessMark,.financeGatePrimary){background:var(--gate-accent)!important;color:var(--gate-on)!important;}
+html[data-finance-design] body #financeAccessGate .financePreviewBadge{background:var(--gate-raised)!important;color:var(--gate-text)!important;border-color:var(--gate-border)!important;}
+html[data-finance-design] body #financeAccessGate .financeGateTextButton{color:var(--gate-accent)!important;}
+html[data-finance-design] body #financeAccessGate input::placeholder{color:var(--gate-muted)!important;opacity:1!important;}
 }
