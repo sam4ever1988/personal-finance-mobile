@@ -44,6 +44,7 @@
   const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=prefs.design==='bright'?'#f6f7f9':prefs.design==='midnight'?'#101921':'#0c3b4a';
   window.financeSyncExperienceNav?.();
   window.financeRenderPremium?.();
+  window.dispatchEvent(new Event('finance-appearance-change'));
  }
  window.financeApplyAppearance=apply;
  window.financeSaveAppearance=async function(){

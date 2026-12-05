@@ -6,8 +6,15 @@ function renderCustomCreditCards(){const el=$('customCreditCardsList');if(!el)re
 
 
 
+// Appearance changes repaint visible canvas labels without rerunning finance calculations.
+window.addEventListener('finance-appearance-change',()=>{
+ requestAnimationFrame(()=>document.querySelectorAll('canvas').forEach(cv=>{
+  if(cv.getClientRects().length&&typeof cv.financeRedraw==='function')cv.financeRedraw();
+ }));
+});
 function execCanvas(id,draw){
  const cv=$(id);if(!cv)return;
+ cv.financeRedraw=()=>execCanvas(id,draw);
  const r=cv.getBoundingClientRect(),p=cv.parentElement?.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
  const hidden=!r.width||!r.height;if(hidden){setTimeout(()=>{const el=$(id);if(el&&el.getBoundingClientRect().width)execCanvas(id,draw)},180);return;}
  const w=Math.max(120,Math.round(r.width||p?.width||cv.clientWidth||220));
