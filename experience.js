@@ -46,6 +46,11 @@
   window.financeRenderPremium?.();
   window.dispatchEvent(new Event('finance-appearance-change'));
  }
+ window.addEventListener('storage',event=>{
+  if(!owner||event.key!==keyFor(owner))return;
+  const cached=read(event.key);if(!cached?.preferences)return;
+  prefs=normalize(cached.preferences);pending=!!cached.pending;apply();
+ });
  window.financeApplyAppearance=apply;
  window.financeSaveAppearance=async function(){
   if(!owner||!pending||saving)return;
