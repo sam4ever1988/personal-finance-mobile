@@ -1,0 +1,161 @@
+/* Classic light: palette only. Keep Classic navigation, layout, and user data. */
+html[data-finance-design="classic"][data-finance-theme="light"] {
+  --bg:#eef4f7; --surface:#fff; --text:#183244; --muted:#496577; --line:#b9ccd7;
+  --accent:#076e61; --accentSoft:#e0f3ef; --green:#076c52; --red:#a3253c;
+  --amber:#745209; --blue:#165d90; --violet:#61379a;
+  --cl-control:#f7fbfd; --cl-soft:#e9f2f7;
+}
+html[data-finance-design="classic"][data-finance-theme="light"] body,
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.app,.main,.content,.view,.execShell,.execMain,.cashShell,.cashMain,.txExecShell,.txExecMain,.strategyShell,.strategyMain,.modernShell,.rentalShell,.prefsPage,#reports,#investments,#rental,#assets,#preferences,#accountprofile) {
+  background:var(--bg)!important; color:var(--text)!important;
+}
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#canonicalAppTop,#financeDataFreshness,.canonicalDropdown,.canonicalProfileMenu,.canonicalMobileSheetList,.canonicalMobileSheetHead) {
+  background:var(--surface)!important; color:var(--text)!important; border-color:var(--line)!important;
+}
+html[data-finance-design="classic"][data-finance-theme="light"] body #canonicalAppTop :is(button,.canonicalWorkspace,.canonicalWorkspaceLabel,.canonicalDate,.canonicalBrand,.canonicalVersion),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.canonicalDropdown,.canonicalProfileMenu,.canonicalMobileSheetList) button { color:var(--text)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #canonicalAppTop :is(.canonicalTopNav>button.active,.canonicalMenuTrigger:hover,.canonicalMenu.active>.canonicalMenuTrigger) { background:var(--cl-soft)!important; color:var(--blue)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #canonicalAppTop :is(.canonicalSearch,.canonicalWorkspace select,.canonicalSearch input) { background:var(--cl-control)!important; color:var(--text)!important; border-color:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.execPanel,.cashPanel,.txDarkPanel,.txFilterPanel,.txTablePanel,.strategyPanel,.prefsCard,.panel,.card,.kpi,.execKpi,.cashKpi,.workMetric,.strategyKpi,.miniMetric,.incomeCard,.flowBox,.layoutDetails,.modernKpi,.reportKpi,.accountCard,.rentalKpi,.reportPanel,.reportMetric,.reportInsight,.invKpi,.invTradeCard,.invTradeTotals span,.goldHoverTooltip,.modal,.financeAccessCard),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#investments,#assets,#reports,#rental) :is(.panel,.kpi,.reportPanel,.reportMetric,.invKpi,.rentalKpi) {
+  background:var(--surface)!important; color:var(--text)!important; border-color:var(--line)!important;
+}
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.reportFilters,.reportSelection,.invStatus,.overviewDetails,.layoutSegments,.notice,.txRule) { background:var(--cl-soft)!important; color:var(--text)!important; border-color:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(h1,h2,h3,.panelTitle,.sectionTitle,.kpiValue,.reportMetric b,.reportInsight b,.invTicker,.invKpi b,.rentalKpi b,.invTradeTotals b,.reportDonutCenter b,.reportHBar,.goldHoverTooltip strong),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#investments,#assets,#reports,#rental,#preferences) :is(h1,h2,.sectionTitle,.panelTitle,.kpiValue,.invKpi b,.rentalKpi b) { color:var(--text)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.meta,.hint,.prefsLead,.reportHero p,.reportPanelHead p,.reportFilters label,.reportMetric span,.reportMetric small,.reportInsight span,.reportInsight small,.reportEmpty,.rentalHero p,.rentalKpi span,.rentalControls label,.rentalWeek,.rentalDayState,.rentalTable small,.invKpi span,.invKpi small,.invTable small,.kpiLabel,.kpiSub,.themeChoices small,.prefsToggle small,.chartLegend,.chartLegend small,.goldAttribution),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#investments,#assets,#reports,#rental,#preferences) :is(.meta,.kpiLabel,.kpiSub,.invKpi small,.invTable small) { color:var(--muted)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.prefsEyebrow,.reportEyebrow,.rentalEyebrow,.invEyebrow,.smartEyebrow) { color:var(--blue)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.green,.execGood,.reportMetric.good b,.rentalKpi.income b,.invGood),
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments :is(.invKpi .invGood,.invGood) { color:var(--green)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.red,.execBad,.reportMetric.debt b,.rentalKpi.expense b,.invBad),
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments :is(.invKpi .invBad,.invBad) { color:var(--red)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.amber,.invNeutral) { color:var(--amber)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(input,select,textarea,option,.control,.btn,.reportResetBtn,.themeChoices button,.layoutSegments button),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#rental,#investments,#reports,#assets) :is(input,select,.btn,.control,.layoutSegments button) {
+  background:var(--cl-control)!important; color:var(--text)!important; border-color:var(--line)!important;
+}
+html[data-finance-design="classic"][data-finance-theme="light"] body input::placeholder { color:var(--muted)!important; opacity:1; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.btn.primary,.layoutSegments button.selected,.layoutSegments button.active),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#rental,#investments,#reports,#assets) :is(.btn.primary,.layoutSegments button.selected,.layoutSegments button.active) { background:var(--accent)!important; color:white!important; border-color:var(--accent)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.btn.danger,.btn[data-type="SELL"]) { color:var(--red)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.themeChoices button.selected,.themeChoices button[aria-pressed="true"]) { border-color:var(--blue)!important; background:var(--cl-soft)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(th,.txTableHead,.txTableFoot),
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#reports,#investments,#rental,#assets) th { background:var(--cl-soft)!important; color:var(--text)!important; border-color:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body td,
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#reports,#investments,#rental,#assets) td { background:var(--surface)!important; color:var(--text)!important; border-color:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#reports,#investments,#rental,#assets) td :is(.green,.invGood) { color:var(--green)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#reports,#investments,#rental,#assets) td :is(.red,.invBad) { color:var(--red)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(#reports,#investments,#rental,#assets) tr:hover td { background:var(--cl-control)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalDay { background:var(--cl-control)!important; color:var(--text)!important; border-color:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalDay:is(.booked,.occupied) { background:#def2e9!important; border-color:#6d9f92!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalDay.blocked { background:#e9eff8!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalDay.maintenance { background:#f9ebcd!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.rentalBadge.paid,.invSettlementBadge.settled,.invMarket.sa) { background:#daf1e7!important; color:var(--green)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.rentalBadge.pending,.invSettlementBadge.pending) { background:#f9ebcd!important; color:var(--amber)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.invMarket.us,.selectionChip) { background:#e0eff8!important; color:var(--blue)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.reportTrendChart,.goldCompareSvg) text:not([style*="fill"]) { fill:var(--muted)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.reportTrendChart,.goldCompareSvg) .chartGrid { stroke:var(--line)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body :is(.rentalOccBar,.reportHBarTrack,.invBar) { background:var(--cl-soft)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalKpi.income b { color:var(--green)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalKpi.expense b { color:var(--red)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #rental .rentalDay small { color:var(--muted)!important; }
+/* Saturated light-mode series colors keep gold-series identities readable on white. */
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg polyline[data-purity="24"]:not(.goldLineHit) { stroke:#88600a; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg polyline[data-purity="22"]:not(.goldLineHit) { stroke:#08726e; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg polyline[data-purity="21"]:not(.goldLineHit) { stroke:#185f9d; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg polyline[data-purity="18"]:not(.goldLineHit) { stroke:#693f9b; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg text[style*="#f8bb35"] { fill:#88600a!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg text[style*="#20c9c3"] { fill:#08726e!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg text[style*="#469aff"] { fill:#185f9d!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] .goldCompareSvg text[style*="#a76cf4"] { fill:#693f9b!important; }
+/* Sticky Actions cells must follow the same palette as the rest of the table. */
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments .invTable td:last-child { background:var(--surface)!important; color:var(--text)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments .invTable th:last-child { background:var(--cl-soft)!important; color:var(--text)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments .invTable .invTicker { color:var(--text)!important; }
+html[data-finance-design="classic"][data-finance-theme="light"] body #investments .invTable .invRowActions .btn:not(.primary) { background:var(--cl-control)!important; color:var(--text)!important; border-color:var(--line)!important; }
+
+/* Shared roles for legacy page widgets. Existing themes supply their palette
+   through --fx-*; Classic uses the document's palette. No layout or data rules. */
+html[data-finance-theme="light"][data-finance-design] {
+  --role-panel:var(--fx-panel,var(--surface,#fff));
+  --role-bg:var(--fx-bg,var(--bg,#eef4f7));
+  --role-text:var(--fx-text,var(--text,#183244));
+  --role-muted:var(--fx-muted,var(--muted,#496577));
+  --role-border:var(--fx-border,var(--line,#b9ccd7));
+  --role-raised:var(--fx-raised,var(--cl-soft,#e9f2f7));
+  --role-control:var(--fx-panel,var(--cl-control,#f7fbfd));
+  --role-good:var(--fx-good,var(--green,#076c52));
+  --role-bad:var(--fx-bad,var(--red,#a3253c));
+  --role-link:var(--fx-accent,var(--blue,#165d90));
+  --role-warning:#745209;
+  --soft:var(--role-raised); --border:var(--role-border);
+}
+/* Legacy modes may still carry their geometry, but their surfaces must inherit the current theme. */
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) {
+  background:var(--role-bg)!important; color:var(--role-text)!important;
+}
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) :is(
+ .execKpi,.execPanel,.execPosCard,.cashPanel,.cashKpi,.cashBankCard,.cashCard,.cashUpcomingItem,.cardDetailHero,.cardDetailMain,
+ .cardMetricBox,.detailInstallStat,.planningControls,.modernMetric,.fpSummaryCard,.bankHoldPanel,.bankSandboxPanel,
+ .bankSandboxMetric,.bankSandboxAccount,.bankSandboxConnection,.accountDetailHero,.panel,.kpi,.miniMetric,.card,
+ .incomeCard,.payCard,.outgoingCard,.installmentCard,.installmentPanel,.txDarkPanel,.txFilterPanel,.txTablePanel,.strategyPanel,
+ .strategyKpi,.workMetric,.accountCard,.financeSettingsSection,.financeSettingsSectionBody,.auditFilters,.paymentBreakdown,
+ .paymentSummary,.statementPlanner,.cycleCard,.planningCalendar,.calendarDay,.bankProviderPanel
+) {
+  background:var(--role-panel)!important; color:var(--role-text)!important; border-color:var(--role-border)!important;
+}
+html[data-finance-theme="light"][data-finance-design] body :is(#accountDetailContent,#accountDetail .cardDetailHero,#accounts .cashCard,#accounts .cashBankCard,#financialposition .planningWorkspace,#executive .execPositionPanel) :is(
+ .cashCardStat,.cardMetricBox,.detailInstallStat,.execPosCard,.fpSummaryCard,.modernMetric,.planningControls,
+ .accountDetailHero,.accountCard,.panel,.kpi,.miniMetric,.notice,.control,.summaryTable,.installTable,.txTable
+) { background:var(--role-panel)!important;color:var(--role-text)!important;border-color:var(--role-border)!important; }
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent [class*="metric"] { background:var(--role-panel)!important; border-color:var(--role-border)!important; }
+
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) :is(
+ h1,h2,h3,h4,.sectionTitle,.panelTitle,.execTitle,.cardDetailTitle,.cashCardName,.cbName,.cardMetricBox b,.detailInstallStat b,
+ .cashCardStat b,.modernMetric b,.fpSummaryCard b,.execPosCard b,.cashDonut b,.cashKpi b,.strategyKpi b,.payCard b,.workMetric b
+) { color:var(--role-text)!important; }
+html[data-finance-theme="light"][data-finance-design] body #execKpis .execKpi .execKpiText>b { color:var(--role-text)!important; }
+html[data-finance-theme="light"][data-finance-design] body #execKpis .execKpi:nth-child(4) .execKpiText>b { color:var(--violet,#61379a)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) :is(
+ .meta,.hint,.modernHero p,.cashHero p,.cashPanelHead p,.execHeroRight,.execTitleNote,.execQuote,.execRow small,.execPanelSub,
+ .execKpiText small,.execKpiText em,.execPosCard small,.cashCardMeta,.cbMeta,.cashCardStat span,.cashDonut small,.cashKpi small,
+ .cardDetailSub,.cardMetricBox span,.detailInstallStat span,.modernMetric small,.modernMetric em,.fpSummaryCard small,
+ .planningControls label,.planningIncomeToggle,.chartLegend,.planningEmpty,.strategyEmptyState,.strategyPageHero p,.txExecHero p
+) { color:var(--role-muted)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy) :is(
+ .green,.execGood,.execCreditPct,.cashCardValue,.cashBankCard .cbAmount,.execKpiText .kpiUp
+) { color:var(--role-good)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy) :is(.red,.execBad) { color:var(--role-bad)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetail,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy) :is(.amber,.execWarn) { color:var(--role-warning)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#accountDetailContent,#accounts,#executive,#financialposition) :is(.blue,.execViewLink,.cashPanelHead>span) { color:var(--role-link)!important; }
+html[data-finance-theme="light"][data-finance-design] body #execKpis .execKpi .execKpiText>b.execBad {color:var(--role-bad)!important;}
+
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetailContent,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab)
+ :is(.btn:not(.primary):not(.danger),.cashBtn:not(.primary),.txDarkBtn:not(.primary),.strategyDarkBtn,input:not([type="checkbox"]):not([type="radio"]),select,textarea,.planningPresets button) {
+  background:var(--role-control)!important; color:var(--role-text)!important; border-color:var(--role-border)!important;
+}
+html[data-finance-theme="light"][data-finance-design] body :is(#accountDetailContent,#financialposition,#accounts,#executive) .btn.primary { color:#fff!important; background:var(--accent,#076e61)!important; border-color:var(--accent,#076e61)!important; }
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetailContent,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) th {
+  background:var(--role-raised)!important;color:var(--role-text)!important;border-color:var(--role-border)!important;
+}
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetailContent,#paymentDetails,#incomeplan,#outgoings,#installments,#transactions,#strategy,#categories,#importstatements,#financeSettings,#more,#bankconnections,#auditTrail,#adminAccess,#accessLab) :is(table,td) {
+  background:var(--role-panel)!important;color:var(--role-text)!important;border-color:var(--role-border)!important;
+}
+html[data-finance-theme="light"][data-finance-design] body :is(#accounts,#accountDetailContent,#financialposition,#executive) tr:hover td {background:var(--role-raised)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts) :is(.execBar,.cashProgress,.cardMeter) { background:var(--role-raised)!important; }
+html[data-finance-theme="light"][data-finance-design] body #accounts .cashDonut:after {background:var(--role-panel)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#financialposition,#incomeplan) .planningNotice {background:#e0f3ef!important;color:var(--role-good)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#financialposition,#incomeplan) .planningNotice.warning {background:#fae7eb!important;color:var(--role-bad)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#financialposition,#executive,#reports) svg text:not([style*="fill"]) {fill:var(--role-muted)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#financialposition,#executive) svg .chartGrid {stroke:var(--role-border)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#accounts,#executive,#accountDetailContent) [style*="color:#38e0a4"] {color:var(--role-good)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#accounts,#executive,#accountDetailContent) [style*="color:#ff6f7d"] {color:var(--role-bad)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#accounts,#executive,#accountDetailContent) [style*="color:#ffc34d"] {color:var(--role-warning)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent :is(.cardDetailBig,.miniMetric b) {color:var(--role-text)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent :is(.miniMetric span,.detailInstallStat span) {color:var(--role-muted)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent .green {color:var(--role-good)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent .red {color:var(--role-bad)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent .amber {color:var(--role-warning)!important;}
+html[data-finance-theme="light"][data-finance-design] body #accountDetailContent .blue {color:var(--role-link)!important;}
+html[data-finance-theme="light"][data-finance-design] body :is(#executive,#accounts,#financialposition,#accountDetailContent,#incomeplan,#outgoings,#installments,#transactions) :is(.overviewDetails,.planningLegacy,.notice,.txRule,.cashTableWrap,.detailInstallWrap) {background:var(--role-raised)!important;color:var(--role-text)!important;border-color:var(--role-border)!important;}
