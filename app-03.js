@@ -248,21 +248,24 @@ function saveLocal(){
   }catch(_){}
   return;
  }
- localStorage.setItem('pf_finance_settings',JSON.stringify(financeSettings));
- localStorage.setItem('pf_categories',JSON.stringify(categories));
- localStorage.setItem('pf_installments',JSON.stringify(installments));
- localStorage.setItem('pf_merchant_rules',JSON.stringify(merchantRules));
- localStorage.setItem('pf_tx_overrides',JSON.stringify(txOverrides));
- localStorage.setItem('pf_income_plan',JSON.stringify(incomePlan));
- localStorage.setItem('pf_manual_transactions',JSON.stringify(manualTransactions));
- localStorage.setItem('pf_imported_transactions',JSON.stringify(importedTransactions));
- localStorage.setItem('pf_import_history',JSON.stringify(importHistory));localStorage.setItem('pf_card_payment_plan',JSON.stringify(cardPaymentPlan));
- localStorage.setItem('pf_cash_flow_ledger',JSON.stringify(cashFlowLedger));
- localStorage.setItem('pf_outgoings',JSON.stringify(outgoings));
- localStorage.setItem('pf_duplicate_decisions',JSON.stringify(duplicateDecisions));
- localStorage.setItem('pf_statement_rule',JSON.stringify(statementRule));
- localStorage.setItem('pf_transaction_actions',JSON.stringify(transactionActions));
- localStorage.setItem('pf_bank_balance_overrides',JSON.stringify(bankBalanceOverrides));
+ const persistChanged=(key,value)=>{
+  if(localStorage.getItem(key)!==value)localStorage.setItem(key,value);
+ };
+ persistChanged('pf_finance_settings',JSON.stringify(financeSettings));
+ persistChanged('pf_categories',JSON.stringify(categories));
+ persistChanged('pf_installments',JSON.stringify(installments));
+ persistChanged('pf_merchant_rules',JSON.stringify(merchantRules));
+ persistChanged('pf_tx_overrides',JSON.stringify(txOverrides));
+ persistChanged('pf_income_plan',JSON.stringify(incomePlan));
+ persistChanged('pf_manual_transactions',JSON.stringify(manualTransactions));
+ persistChanged('pf_imported_transactions',JSON.stringify(importedTransactions));
+ persistChanged('pf_import_history',JSON.stringify(importHistory));persistChanged('pf_card_payment_plan',JSON.stringify(cardPaymentPlan));
+ persistChanged('pf_cash_flow_ledger',JSON.stringify(cashFlowLedger));
+ persistChanged('pf_outgoings',JSON.stringify(outgoings));
+ persistChanged('pf_duplicate_decisions',JSON.stringify(duplicateDecisions));
+ persistChanged('pf_statement_rule',JSON.stringify(statementRule));
+ persistChanged('pf_transaction_actions',JSON.stringify(transactionActions));
+ persistChanged('pf_bank_balance_overrides',JSON.stringify(bankBalanceOverrides));
  const localSavedAt=new Date().toISOString();
  setCloudMeta({pending:true,lastLocalSavedAt:localSavedAt});
  financeDB.save();
