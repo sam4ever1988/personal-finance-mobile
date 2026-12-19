@@ -163,9 +163,9 @@ function transactionImportedDateCell(t){
  return `<span data-sort-value="${d.toISOString()}">${escapeHtml(d.toLocaleDateString())}<div class="meta">${escapeHtml(d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</div></span>`;
 }
 let financeDuplicateRowCache=null;
-function financeRenderTransactionRows(rows,body=null){
+function financeRenderTransactionRows(rows,body=null,snapshot){
  const previous=financeDuplicateRowCache,groups=new Map(),counts=new Map();
- possibleDuplicateGroups(false).forEach(group=>{for(const row of [group.a,group.b]){counts.set(row._id,(counts.get(row._id)||0)+1);if(!groups.has(row._id))groups.set(row._id,group);}});
+ possibleDuplicateGroups(false,snapshot).forEach(group=>{for(const row of [group.a,group.b]){counts.set(row._id,(counts.get(row._id)||0)+1);if(!groups.has(row._id))groups.set(row._id,group);}});
  for(const [id,group] of groups)groups.set(id,{...group,pendingMatches:counts.get(id)});
  financeDuplicateRowCache=groups;
  try{
@@ -653,10 +653,10 @@ function applyStatementRuleToTransactions(){
  saveLocal();renderTransactions();renderReports();renderDashboard();
  alert(`Rule applied: days 1–${cutoff} stay in the same month statement; day ${cutoff+1} onward move to the next statement month. Manual overrides were kept.`);
 }
-function fillStatementMonthFilter(){
+function fillStatementMonthFilter(snapshot){
  const sel=$('txStatementMonth');if(!sel)return;
  const keep=sel.value;
- const vals=[...new Set(normalizedTx().map(t=>t.statementMonth).filter(Boolean))].sort().reverse();
+ const vals=[...new Set((snapshot||normalizedTx()).map(t=>t.statementMonth).filter(Boolean))].sort().reverse();
  sel.innerHTML='<option value="">All Statement Months</option>'+vals.map(v=>`<option value="${v}">${v}</option>`).join('');
  if(vals.includes(keep))sel.value=keep;
 }
@@ -844,8 +844,8 @@ function setDuplicateDecision(aId,bId,decision){
  const remaining=possibleDuplicateGroups(false).filter(g=>g.a._id===aId||g.b._id===aId).length;
  financeDuplicateFeedback(`Marked as not duplicate: ${a.description} and ${b.description}. Both transactions kept.${remaining?` ${remaining} other possible match${remaining===1?'':'es'} for this transaction still need review.`:''}`);
 }
-function possibleDuplicateGroups(includeDecided=false){
- const rows=normalizedTx(),out=[],buckets=new Map();
+function possibleDuplicateGroups(includeDecided=false,snapshot){
+ const rows=snapshot||normalizedTx(),out=[],buckets=new Map();
  const days=rows.map(row=>new Date(row.date+'T00:00:00Z').getTime()/86400000),descriptions=new Map();
  const description=index=>{if(!descriptions.has(index))descriptions.set(index,normDupText(rows[index].description));return descriptions.get(index);};
  rows.forEach((row,index)=>{const key=JSON.stringify([row.account,!!row.manual]);if(!buckets.has(key))buckets.set(key,new Map());const day=Number.isFinite(days[index])?days[index]:'invalid',bucket=buckets.get(key);if(!bucket.has(day))bucket.set(day,[]);bucket.get(day).push(index);});
@@ -915,8 +915,8 @@ function showDuplicateReview(){
 let eligiblePurchasesOnly=false;
 
 function v237Money(v){return money(Number(v||0));}
-function transactionWorkMetrics(){
- const rows=transactionFilters(normalizedTx(),{search:$('txSearch')?.value||'',account:$('txAccount')?.value||'',category:$('txCategory')?.value||'',type:$('txType')?.value||'',from:$('txFrom')?.value||'',to:$('txTo')?.value||''});
+function transactionWorkMetrics(snapshot){
+ const rows=transactionFilters(snapshot||normalizedTx(),{search:$('txSearch')?.value||'',account:$('txAccount')?.value||'',category:$('txCategory')?.value||'',type:$('txType')?.value||'',from:$('txFrom')?.value||'',to:$('txTo')?.value||''});
  const physical=$('txPhysicalCard')?.value||'',sm=$('txStatementMonth')?.value||'';
  const filtered=rows.filter(t=>(!physical||txMatchesPhysicalCardFilter(t,physical))&&(!sm||t.statementMonth===sm));
  const income=filtered.filter(t=>txType(t)==='income').reduce((s,t)=>s+Math.abs(Number(t.amount||0)),0);
@@ -925,8 +925,8 @@ function transactionWorkMetrics(){
  const unclassified=filtered.filter(t=>!t.category||String(t.category).toLowerCase().includes('unclass')).length;
  return {count:filtered.length,income,spend,transfers,net:income-spend,unclassified};
 }
-function renderTransactionWorkKpis(){
- const box=$('txWorkKpis');if(!box)return;const m=transactionWorkMetrics();
+function renderTransactionWorkKpis(snapshot){
+ const box=$('txWorkKpis');if(!box)return;const m=transactionWorkMetrics(snapshot);
  box.innerHTML=`<div class="workMetric good"><span>Total Inflow</span><b class="green">${v237Money(m.income)}</b><small>Current transaction filters</small></div><div class="workMetric debt"><span>Total Spending & Fees</span><b class="red">${v237Money(m.spend)}</b><small>Transfers excluded from spending</small></div><div class="workMetric"><span>Net Cash Flow</span><b class="${m.net>=0?'green':'red'}">${v237Money(m.net)}</b><small>Inflow less spending & fees</small></div><div class="workMetric"><span>Transfers / Card Payments</span><b>${v237Money(m.transfers)}</b><small>Tracked separately from spending</small></div><div class="workMetric ${m.unclassified?'attn':''}"><span>Transactions</span><b>${m.count}</b><small>${m.unclassified} need classification</small></div>`;
 }
 function strategySpendingRows(){
@@ -1019,17 +1019,19 @@ function renderTransactions(){
  const __scrollX=txSelectionScrollLock?.x??window.scrollX,__scrollY=txSelectionScrollLock?.y??window.scrollY;
  const __bulkDraftWasActive=bulkUpdateDraftActive;
  if(__bulkDraftWasActive)captureBulkUpdateDraft();
- fillStatementMonthFilter(); fillGlobalPhysicalCardFilter($('txPhysicalCard'),true);
- renderTransactionWorkKpis();
+ // Share only within this synchronous render; never retain rows across edits or sync.
+ const snapshot=normalizedTx();
+ fillStatementMonthFilter(snapshot); fillGlobalPhysicalCardFilter($('txPhysicalCard'),true);
+ renderTransactionWorkKpis(snapshot);
  const source={search:$('txSearch').value,account:$('txAccount').value,category:$('txCategory').value,type:$('txType').value,from:$('txFrom')?.value||'',to:$('txTo')?.value||''};
- let rows=transactionFilters(normalizedTx(),source).sort((a,b)=>b.date.localeCompare(a.date));
+ let rows=transactionFilters(snapshot,source).sort((a,b)=>b.date.localeCompare(a.date));
  const physical=$('txPhysicalCard')?.value||''; if(physical)rows=rows.filter(t=>txMatchesPhysicalCardFilter(t,physical));
  const sm=$('txStatementMonth').value;if(sm)rows=rows.filter(t=>t.statementMonth===sm);
  if(window.financeTxReview==='uncategorized')rows=rows.filter(t=>!t.category||/unclass|uncategor/i.test(t.category));
  if(window.financeTxReview==='manual')rows=rows.filter(t=>t.manual||t.isManual);
  if(eligiblePurchasesOnly)rows=rows.filter(t=>isEligibleInstallmentTx(t)&&!isTxLinkedToInstallment(t));
  $('eligibleOnlyBanner').style.display=eligiblePurchasesOnly?'block':'none';
- financeRenderTransactionRows(rows,$('txBody')); bindTxRows();
+ financeRenderTransactionRows(rows,$('txBody'),snapshot); bindTxRows();
  if(typeof initializeSortableTables==='function')initializeSortableTables($('transactions'));
  renderTxExecutiveInsights(rows);
  if(__bulkDraftWasActive)setTimeout(restoreBulkUpdateDraft,0);
