@@ -36,7 +36,23 @@
  const unitOwner=()=>!window.financeSharedWorkspace&&!!window.financeActiveUserId;
  function requireOwner(){if(!unitOwner())throw Error('Only the workspace owner can manage units.');}
  const previousRender=renderRental;renderRental=function(){previousRender();const controls=document.querySelector('#rental .rentalControls');if(!controls)return;let manage=byId('rentalUnitManagement');if(!manage){manage=document.createElement('span');manage.id='rentalUnitManagement';manage.innerHTML='<button class="btn" type="button" id="rentalEditUnit">Edit Unit</button> <button class="btn" type="button" id="rentalArchiveUnit">Archive Unit</button> <button class="btn" type="button" id="rentalDeleteUnit">Delete Unit</button>';controls.append(manage);byId('rentalEditUnit').onclick=editRentalUnit;byId('rentalArchiveUnit').onclick=()=>removeRentalUnit(true);byId('rentalDeleteUnit').onclick=()=>removeRentalUnit(false);}manage.hidden=!unitOwner();document.querySelectorAll('#rentalUnitSelect option').forEach(option=>{const unit=rentalUnits.find(u=>u.id===option.value);if(unit?.archived)option.textContent=unit.name+' (Archived)';});byId('rentalArchiveUnit').disabled=!!rentalUnit()?.archived;};
- window.editRentalUnit=function(){try{requireOwner();const unit=rentalUnit();const name=prompt('Unit name',unit.name);if(name===null)return;if(!name.trim())throw Error('Enter a unit name.');if(rentalUnits.some(u=>u.id!==unit.id&&u.name.toLowerCase()===name.trim().toLowerCase()))throw Error('A unit already has this name.');unit.name=name.trim();rentalSave();renderRental();}catch(error){alert(error.message);}};
+ const unitRenameChannel = window.financeCacheSlotId && !window.financeSharedWorkspace && typeof BroadcastChannel === 'function'
+  ? new BroadcastChannel('finance-rental-name:' + window.financeCacheSlotId) : null;
+ if(unitRenameChannel)unitRenameChannel.onmessage = ({data}) => {
+  if(!data || typeof data.name !== 'string' || !data.name.trim())return;
+  if(localStorage.getItem('pf_active_user_id') !== window.financeCacheSlotId)return;
+  if(window.financeSectionPermission?.('rental_units') === 'off')return;
+  const unit = rentalUnits.find(item => item.id === data.id);
+  if(!unit || unit.name !== data.previousName)return;
+  let saved;
+  try{saved = JSON.parse(localStorage.getItem('pf_rental_units') || '[]');}catch(_){return;}
+  if(!Array.isArray(saved) || !saved.some(item => item.id === unit.id && item.name === data.name))return;
+  unit.name = data.name;
+  const option = Array.from(byId('rentalUnitSelect')?.options || []).find(item => item.value === String(unit.id));
+  if(option)option.textContent = unit.name + (unit.archived ? ' (Archived)' : '');
+  if(activeViewId() === 'rental' && !cloudRefreshInteractionBlocked())renderRental();
+ };
+ window.editRentalUnit=function(){try{requireOwner();const unit=rentalUnit();const name=prompt('Unit name',unit.name);if(name===null)return;if(!name.trim())throw Error('Enter a unit name.');if(rentalUnits.some(u=>u.id!==unit.id&&u.name.toLowerCase()===name.trim().toLowerCase()))throw Error('A unit already has this name.');const previousName=unit.name;unit.name=name.trim();rentalSave();unitRenameChannel?.postMessage({id:unit.id,previousName,name:unit.name});renderRental();}catch(error){alert(error.message);}};
  window.removeRentalUnit=async function(archive){try{requireOwner();const unit=rentalUnit();if(rentalUnits.filter(u=>!u.archived&&u.id!==unit.id).length<1)throw Error('Keep at least one active unit.');const linked=[...rentalBookings,...rentalExpenses,...rentalBlocks].some(x=>(x.unitId||x.unit_id||'default')===unit.id);if(linked&&!archive)throw Error('This unit has history. Archive it to preserve its bookings and expenses.');if(!confirm((archive?'Archive ':'Delete ')+unit.name+'?'))return;if(!cloudClient)throw Error('Connect to the cloud before removing a unit.');const data=archive?{...unit,archived:true}:{};const {error}=await cloudClient.from(typeof RECORD_SYNC_TABLE==='string'?RECORD_SYNC_TABLE:'finance_user_records').upsert({user_id:window.financeWorkspaceUserId||window.financeActiveUserId,section:'rental_units',record_id:String(unit.id),data,deleted_at:archive?null:new Date().toISOString()},{onConflict:'user_id,section,record_id'});if(error)throw error;if(archive)unit.archived=true;else rentalUnits=rentalUnits.filter(u=>u.id!==unit.id);rentalUnitId=rentalUnits.find(u=>!u.archived)?.id||rentalUnits[0].id;rentalSave();renderRental();}catch(error){alert(error.message);}};
  const oldBooking=rentalOpenBooking;rentalOpenBooking=function(date,id,checkout){if(!id&&rentalUnit()?.archived){alert('Choose an active unit to add a booking.');return;}return oldBooking(date,id,checkout);};
  if(byId('invitationForm'))byId('invitationForm').onsubmit=sendFinanceInvitation;
